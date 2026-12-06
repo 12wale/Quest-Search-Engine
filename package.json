@@ -1,0 +1,15 @@
+{
+  "name": "quest-search-engine-monorepo",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Monorepo for the Quest Educational Information Retrieval & Search Engine System",
+  "workspaces": [
+    "frontend"
+  ],
+  "scripts": {
+    "dev:frontend": "npm --workspace=frontend run dev",
+    "build:frontend": "npm --workspace=frontend run build",
+    "preview:frontend": "npm --workspace=frontend run preview",
+    "dev:backend": "cd backend && uvicorn main:app --reload --port 8000"
+  }
+}
