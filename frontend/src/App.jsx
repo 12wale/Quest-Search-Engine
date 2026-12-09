@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import CorpusPanel from './components/CorpusPanel';
 import SearchBar from './components/SearchBar';
 import StepVisualizer from './components/StepVisualizer';
@@ -8,6 +8,7 @@ import { buildIndex, fetchIndexes, executeSearch } from './api/searchApi';
 
 export default function App() {
   const [theme, setTheme] = useState('light');
+  const [hasEnteredWorkbench, setHasEnteredWorkbench] = useState(false);
   const [activeNav, setActiveNav] = useState('search');
 
   const [corpusStats, setCorpusStats] = useState({
@@ -26,17 +27,44 @@ export default function App() {
   const [steps, setSteps] = useState(null);
   const [results, setResults] = useState([]);
   const [hasSearched, setHasSearched] = useState(false);
+  const [activeStep, setActiveStep] = useState(0);
 
   const [isBuilding, setIsBuilding] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
   const [error, setError] = useState('');
 
+  const animationTimerRef = useRef(null);
+
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
 
+  useEffect(() => {
+    return () => {
+      if (animationTimerRef.current) {
+        clearInterval(animationTimerRef.current);
+      }
+    };
+  }, []);
+
   const toggleTheme = () => {
     setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+  };
+
+  const startStepAnimation = () => {
+    if (animationTimerRef.current) {
+      clearInterval(animationTimerRef.current);
+    }
+    setActiveStep(1);
+    let current = 1;
+    animationTimerRef.current = setInterval(() => {
+      current += 1;
+      setActiveStep(current);
+      if (current >= 4) {
+        clearInterval(animationTimerRef.current);
+        animationTimerRef.current = null;
+      }
+    }, 450);
   };
 
   const handleBuildIndex = async () => {
@@ -66,27 +94,97 @@ export default function App() {
   const handleSearch = async () => {
     if (!query.trim()) return;
     setError('');
+    setHasEnteredWorkbench(true);
+    setActiveNav('search');
     setIsSearching(true);
     setHasSearched(true);
+    setActiveStep(1);
+
     try {
       const data = await executeSearch(query, model);
       setSteps(data.steps || null);
       setResults(data.results || []);
+      startStepAnimation();
     } catch (err) {
       setError(err.message || 'تعذر تنفيذ البحث. تأكد من تشغيل الخادم الخلفي.');
+      setActiveStep(0);
     } finally {
       setIsSearching(false);
     }
   };
 
+  if (!hasEnteredWorkbench) {
+    return (
+      <div className="landing-shell">
+        <div className="landing-top-actions">
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={toggleTheme}
+            title={theme === 'light' ? 'تفعيل الوضع المظلم' : 'تفعيل الوضع الفاتح'}
+            aria-label="Toggle theme"
+          >
+            {theme === 'light' ? '🌙' : '☀️'}
+          </button>
+        </div>
+
+        <div className="landing-card">
+          <div className="landing-logo-wrap">
+            <img src="/logo.png" alt="Quest logo" className="landing-logo" />
+            <h1 className="landing-title">Quest</h1>
+          </div>
+          <p className="landing-subtitle">
+            بحث أذكى .. معلومات أدق — محرك بحث تعليمي لعرض خطوات الفهرسة والاسترجاع
+          </p>
+
+          {error && (
+            <div className="error-banner" role="alert" style={{ marginBottom: '16px' }}>
+              {error}
+            </div>
+          )}
+
+          <SearchBar
+            query={query}
+            model={model}
+            isSearching={isSearching}
+            onQueryChange={setQuery}
+            onModelChange={setModel}
+            onSubmit={handleSearch}
+          />
+
+          <div className="landing-footer-bar">
+            <button
+              type="button"
+              className="build-btn"
+              onClick={handleBuildIndex}
+              disabled={isBuilding}
+            >
+              {isBuilding ? 'جاري بناء الفهرس...' : 'بناء / تحديث الفهرس'}
+            </button>
+            <span className={`status-pill ${corpusStats.status === 'ready' ? 'ready' : ''}`}>
+              {corpusStats.status === 'ready'
+                ? `الفهرس جاهز (${corpusStats.totalDocuments} مستند | ${corpusStats.uniqueTerms} مصطلح)`
+                : 'الفهرس غير مبني بعد'}
+            </span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div>
+    <div className="animate-in">
       <header className="topbar">
         <div className="topbar-left">
-          <a href="#top" className="brand-link" onClick={() => setActiveNav('search')}>
+          <button
+            type="button"
+            className="brand-link"
+            onClick={() => setHasEnteredWorkbench(false)}
+            title="العودة للشاشة الرئيسية"
+          >
             <img src="/logo.png" alt="Quest logo" className="brand-logo" />
             <span className="brand-name">Quest</span>
-          </a>
+          </button>
 
           <nav className="topbar-nav" aria-label="Primary navigation">
             <button
@@ -197,7 +295,7 @@ export default function App() {
                 onBuildIndex={handleBuildIndex}
               />
 
-              <StepVisualizer steps={steps} results={results} />
+              <StepVisualizer steps={steps} results={results} activeStep={activeStep} />
 
               <ResultsList
                 results={results}
@@ -205,6 +303,7 @@ export default function App() {
                 query={query}
                 model={model}
                 steps={steps}
+                isRevealed={activeStep >= 4}
               />
             </>
           )}

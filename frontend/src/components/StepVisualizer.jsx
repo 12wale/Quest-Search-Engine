@@ -1,18 +1,64 @@
 import React from 'react';
 
+function getStepStatus(stepNumber, activeStep) {
+  if (activeStep > stepNumber) return 'completed';
+  if (activeStep === stepNumber) return 'active';
+  return 'pending';
+}
+
+function StepStatusLabel({ status }) {
+  if (status === 'completed') return <span className="r-step-state">✔ تم</span>;
+  if (status === 'active') return <span className="r-step-state">جاري التنفيذ...</span>;
+  return <span className="r-step-state" style={{ color: 'var(--text-muted)' }}>في الانتظار</span>;
+}
+
 /**
  * StepVisualizer
- * Horizontal 4-step retrieval execution pipeline matching the mockup.
+ * Animated horizontal 4-step retrieval execution pipeline.
  */
-export default function StepVisualizer({ steps, results }) {
+export default function StepVisualizer({ steps, results, activeStep = 0 }) {
   const matchedDocs =
     results && results.length > 0 ? results.map((r) => r.doc_id).join(', ') : '—';
 
+  const retrievalSteps = [
+    {
+      num: 1,
+      title: 'Parsing Query',
+      content: steps?.raw_query || '—',
+      isMatched: false,
+    },
+    {
+      num: 2,
+      title: 'Term Lookup',
+      content:
+        steps?.stemmed_terms && steps.stemmed_terms.length > 0
+          ? steps.stemmed_terms.join(', ')
+          : '—',
+      isMatched: false,
+    },
+    {
+      num: 3,
+      title: 'Operation Trace',
+      content: steps?.operation_trace || '—',
+      isMatched: false,
+    },
+    {
+      num: 4,
+      title: 'Matching Documents',
+      content: matchedDocs,
+      isMatched: true,
+    },
+  ];
+
   return (
-    <section className="panel">
+    <section className="panel animate-in">
       <div className="panel-header-rtl">
-        <span className="status-pill">
-          {steps ? 'تم التنفيذ' : 'في انتظار الاستعلام'}
+        <span className={`status-pill ${activeStep >= 4 ? 'ready' : ''}`}>
+          {!steps
+            ? 'في انتظار الاستعلام'
+            : activeStep < 4
+            ? `جاري تنفيذ الخطوة ${activeStep} من 4...`
+            : 'اكتمل التنفيذ ✔'}
         </span>
         <h2 className="panel-title-rtl">تنفيذ عملية الاسترجاع</h2>
       </div>
@@ -23,41 +69,34 @@ export default function StepVisualizer({ steps, results }) {
         </div>
       ) : (
         <div className="retrieval-flow">
-          <div className="r-step-card">
-            <div className="r-step-head">
-              <span className="r-step-badge">1</span>
-              <span>Parsing Query</span>
-            </div>
-            <div className="r-step-body">{steps.raw_query || '—'}</div>
-          </div>
+          {retrievalSteps.map((step) => {
+            const status = getStepStatus(step.num, activeStep);
+            const isVisible = activeStep >= step.num;
 
-          <div className="r-step-card">
-            <div className="r-step-head">
-              <span className="r-step-badge">2</span>
-              <span>Term Lookup (Stemmed)</span>
-            </div>
-            <div className="r-step-body">
-              {steps.stemmed_terms && steps.stemmed_terms.length > 0
-                ? steps.stemmed_terms.join(', ')
-                : '—'}
-            </div>
-          </div>
+            return (
+              <div key={step.num} className={`r-step-card ${status}`}>
+                <div className="r-step-head">
+                  <div className="r-step-head-left">
+                    <span className="r-step-badge">
+                      {status === 'completed' ? '✔' : step.num}
+                    </span>
+                    <span>{step.title}</span>
+                  </div>
+                  <StepStatusLabel status={status} />
+                </div>
 
-          <div className="r-step-card">
-            <div className="r-step-head">
-              <span className="r-step-badge">3</span>
-              <span>Index Operation Trace</span>
-            </div>
-            <div className="r-step-body">{steps.operation_trace || '—'}</div>
-          </div>
-
-          <div className="r-step-card">
-            <div className="r-step-head">
-              <span className="r-step-badge">4</span>
-              <span>Matching Documents</span>
-            </div>
-            <div className="r-step-body matched">{matchedDocs}</div>
-          </div>
+                {isVisible ? (
+                  <div className={`r-step-body ${step.isMatched ? 'matched' : ''}`}>
+                    {step.content}
+                  </div>
+                ) : (
+                  <div className="r-step-body" style={{ opacity: 0.45 }}>
+                    ...
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       )}
     </section>

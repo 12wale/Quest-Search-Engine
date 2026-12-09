@@ -55,7 +55,106 @@ body {
   background-color: var(--bg-page);
   color: var(--text-primary);
   line-height: 1.5;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* Animations */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulseRing {
+  0% {
+    box-shadow: 0 0 0 0 rgba(79, 110, 247, 0.45);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(79, 110, 247, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(79, 110, 247, 0);
+  }
+}
+
+.animate-in {
+  animation: fadeSlideUp 0.4s ease-out both;
+}
+
+/* Landing View (Initial State: Logo + Search + Model Dropdown) */
+.landing-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  position: relative;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(79, 70, 229, 0.08), transparent 40%),
+    radial-gradient(circle at 80% 75%, rgba(99, 102, 241, 0.08), transparent 40%);
+}
+
+.landing-top-actions {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.landing-card {
+  width: 100%;
+  max-width: 780px;
+  text-align: center;
+  animation: fadeSlideUp 0.45s ease-out both;
+}
+
+.landing-logo-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+
+.landing-logo {
+  width: 68px;
+  height: 68px;
+  object-fit: contain;
+  border-radius: 16px;
+}
+
+.landing-title {
+  margin: 0;
+  font-size: 2.6rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  background: linear-gradient(135deg, var(--brand-start), var(--brand-end));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.landing-subtitle {
+  margin: 0 0 28px;
+  color: var(--text-secondary);
+  font-size: 1rem;
+}
+
+.landing-footer-bar {
+  margin-top: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
 /* Top Navbar */
@@ -85,6 +184,10 @@ body {
   gap: 10px;
   text-decoration: none;
   color: var(--text-primary);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
 }
 
 .brand-logo {
@@ -262,6 +365,7 @@ body {
   border-radius: var(--radius);
   padding: 10px 12px;
   box-shadow: var(--shadow-card);
+  text-align: left;
 }
 
 .search-controls {
@@ -272,7 +376,7 @@ body {
 }
 
 .search-input-wrap {
-  flex: 1 1 280px;
+  flex: 1 1 260px;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -319,6 +423,12 @@ body {
   align-items: center;
   gap: 8px;
   box-shadow: 0 4px 14px rgba(79, 70, 229, 0.28);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.search-submit-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
 }
 
 .search-submit-btn:disabled {
@@ -438,6 +548,11 @@ body {
   flex-direction: column;
   justify-content: space-between;
   gap: 6px;
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+.h-step-card.done {
+  border-color: rgba(34, 197, 94, 0.35);
 }
 
 .h-step-num {
@@ -478,7 +593,7 @@ body {
   word-break: break-word;
 }
 
-/* Horizontal 4-Step Retrieval Flow */
+/* Horizontal 4-Step Animated Retrieval Flow */
 .retrieval-flow {
   display: grid;
   grid-template-columns: repeat(4, minmax(160px, 1fr));
@@ -488,20 +603,49 @@ body {
 
 .r-step-card {
   background: var(--bg-subtle);
-  border: 1px solid var(--border-color);
+  border: 1.5px solid var(--border-color);
   border-radius: var(--radius-sm);
-  padding: 10px 12px;
+  padding: 11px 12px;
   display: flex;
   flex-direction: column;
   gap: 8px;
+  transition: all 0.35s ease;
+}
+
+.r-step-card.pending {
+  opacity: 0.42;
+  transform: scale(0.98);
+}
+
+.r-step-card.active {
+  opacity: 1;
+  border-color: var(--step-blue);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(79, 110, 247, 0.16);
+}
+
+.r-step-card.active .r-step-badge {
+  animation: pulseRing 1.2s infinite;
+}
+
+.r-step-card.completed {
+  opacity: 1;
+  border-color: rgba(34, 197, 94, 0.45);
 }
 
 .r-step-head {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
   font-size: 0.84rem;
   font-weight: 700;
+}
+
+.r-step-head-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .r-step-badge {
@@ -516,6 +660,20 @@ body {
   flex-shrink: 0;
 }
 
+.r-step-card.completed .r-step-badge {
+  background: #22c55e;
+}
+
+.r-step-state {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--step-blue);
+}
+
+.r-step-card.completed .r-step-state {
+  color: var(--success-text);
+}
+
 .r-step-body {
   background: var(--bg-surface);
   border: 1px solid var(--border-color);
@@ -525,6 +683,7 @@ body {
   font-size: 0.78rem;
   color: var(--text-primary);
   word-break: break-word;
+  animation: fadeSlideUp 0.25s ease-out both;
 }
 
 .r-step-body.matched {
@@ -567,6 +726,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 14px;
+  animation: fadeSlideUp 0.35s ease-out both;
 }
 
 .result-main {
@@ -618,7 +778,7 @@ body {
   color: var(--text-muted);
 }
 
-/* Dark Retrieval Details Card (matches mockup) */
+/* Dark Retrieval Details Card */
 .details-dark-panel {
   background: var(--details-bg);
   color: #f1f5f9;

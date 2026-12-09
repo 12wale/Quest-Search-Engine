@@ -39,21 +39,32 @@ function HighlightedSnippet({ text, terms }) {
  * ResultsList
  * Renders the bottom 2-column layout: matching document cards + dark Retrieval Details panel.
  */
-export default function ResultsList({ results, hasSearched, query, model, steps }) {
+export default function ResultsList({
+  results,
+  hasSearched,
+  query,
+  model,
+  steps,
+  isRevealed = true,
+}) {
   const highlightTerms = extractHighlightTerms(query);
   const postingsEntries = steps?.postings_retrieved
     ? Object.entries(steps.postings_retrieved)
     : [];
 
   return (
-    <div className="bottom-split">
+    <div className="bottom-split animate-in">
       <section className="panel">
         <div className="panel-header-rtl">
-          <span className="status-pill">
-            {hasSearched ? `${results?.length ?? 0} نتائج` : 'لا توجد نتائج بعد'}
+          <span className={`status-pill ${isRevealed && results?.length ? 'ready' : ''}`}>
+            {!hasSearched
+              ? 'لا توجد نتائج بعد'
+              : !isRevealed
+              ? 'جاري تجهيز النتائج...'
+              : `${results?.length ?? 0} نتائج`}
           </span>
           <h2 className="panel-title-rtl">
-            نتائج البحث {hasSearched ? `(${results?.length ?? 0} نتائج)` : ''}
+            نتائج البحث {hasSearched && isRevealed ? `(${results?.length ?? 0} نتائج)` : ''}
           </h2>
         </div>
 
@@ -61,12 +72,18 @@ export default function ResultsList({ results, hasSearched, query, model, steps 
           <div className="empty-state">
             أدخل استعلاماً واضغط على «بحث» لعرض المستندات المطابقة مع تظليل الكلمات.
           </div>
+        ) : !isRevealed ? (
+          <div className="empty-state">جاري إتمام خطوات الاسترجاع...</div>
         ) : !results || results.length === 0 ? (
           <div className="empty-state">لم يتم العثور على مستندات مطابقة لهذا الاستعلام.</div>
         ) : (
           <ul className="results-list">
             {results.map((item, idx) => (
-              <li key={item.doc_id} className="result-card">
+              <li
+                key={item.doc_id}
+                className="result-card"
+                style={{ animationDelay: `${idx * 80}ms` }}
+              >
                 <div className="relevance-box">
                   <div className="relevance-score">#{idx + 1}</div>
                   <div className="relevance-label">مطابق</div>
@@ -89,12 +106,14 @@ export default function ResultsList({ results, hasSearched, query, model, steps 
       <aside className="details-dark-panel" aria-label="تفاصيل الاسترجاع">
         <h3>تفاصيل الاسترجاع</h3>
 
-        {!steps ? (
+        {!steps || !isRevealed ? (
           <p className="muted-text" style={{ textAlign: 'right', color: '#94a3b8' }}>
-            ستظهر هنا تفاصيل تحليل الاستعلام، النموذج المستخدم، وقوائم المواقع المسترجعة.
+            {steps
+              ? 'جاري تتبع مراحل الاسترجاع...'
+              : 'ستظهر هنا تفاصيل تحليل الاستعلام، النموذج المستخدم، وقوائم المواقع المسترجعة.'}
           </p>
         ) : (
-          <>
+          <div className="animate-in">
             <ul className="details-checklist">
               <li>
                 <span>تم تحليل الاستعلام بنجاح: {steps.raw_query}</span>
@@ -134,7 +153,7 @@ export default function ResultsList({ results, hasSearched, query, model, steps 
                 </div>
               )}
             </div>
-          </>
+          </div>
         )}
       </aside>
     </div>
