@@ -3,15 +3,15 @@ import React from 'react';
 const RETRIEVAL_MODELS = [
   {
     value: 'boolean',
-    label: 'Boolean Retrieval (AND / OR / NOT)',
+    label: 'Boolean Retrieval',
     placeholder: 'e.g. information AND retrieval',
     examples: ['information AND retrieval', 'search OR indexing', 'retrieval NOT boolean'],
   },
   {
     value: 'phrase',
-    label: 'Phrase Query ("exact phrase")',
+    label: 'Phrase Queries (Positional Index)',
     placeholder: 'e.g. "information retrieval"',
-    examples: ['"information retrieval"', '"search engine"'],
+    examples: ['"information retrieval"', '"search engine"', 'fools rush in'],
   },
   {
     value: 'soundex',
@@ -23,7 +23,7 @@ const RETRIEVAL_MODELS = [
 
 /**
  * SearchBar
- * Prominent dark-mode search bar with retrieval model selector dropdown and quick-example chips.
+ * Top search bar matching the mockup: query input, model selector dropdown, and primary search button.
  */
 export default function SearchBar({
   query,
@@ -44,26 +44,22 @@ export default function SearchBar({
   };
 
   return (
-    <section className="panel hero-search-panel">
-      <div className="panel-header">
-        <h2>Query Execution &amp; Retrieval Model</h2>
-        <span className="model-badge">{model}</span>
-      </div>
-
-      <p className="panel-description">
-        Select a retrieval model from the dropdown and execute a query to inspect the step-by-step trace.
-      </p>
-
-      <form className="search-form" onSubmit={handleSubmit}>
+    <section className="search-bar-card">
+      <form onSubmit={handleSubmit}>
         <div className="search-controls">
-          <input
-            type="text"
-            className="search-input"
-            value={query}
-            onChange={(e) => onQueryChange(e.target.value)}
-            placeholder={activeModel.placeholder}
-            aria-label="Search query"
-          />
+          <div className="search-input-wrap">
+            <span className="search-icon" aria-hidden="true">
+              🔍
+            </span>
+            <input
+              type="text"
+              className="search-input"
+              value={query}
+              onChange={(e) => onQueryChange(e.target.value)}
+              placeholder={activeModel.placeholder}
+              aria-label="Search query"
+            />
+          </div>
 
           <select
             className="model-select"
@@ -80,16 +76,17 @@ export default function SearchBar({
 
           <button
             type="submit"
-            className="primary-btn"
+            className="search-submit-btn"
             disabled={isSearching || !query.trim()}
           >
-            {isSearching ? 'Searching...' : 'Execute Search'}
+            <span>{isSearching ? 'جاري البحث...' : 'بحث'}</span>
+            <span aria-hidden="true">🔍</span>
           </button>
         </div>
       </form>
 
       <div className="quick-examples">
-        <span className="quick-label">Try:</span>
+        <span className="quick-label">أمثلة سريعة:</span>
         {activeModel.examples.map((example) => (
           <button
             key={example}

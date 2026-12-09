@@ -37,36 +37,106 @@ function HighlightedSnippet({ text, terms }) {
 
 /**
  * ResultsList
- * Displays matching documents with highlighted text snippets.
+ * Renders the bottom 2-column layout: matching document cards + dark Retrieval Details panel.
  */
-export default function ResultsList({ results, hasSearched, query }) {
+export default function ResultsList({ results, hasSearched, query, model, steps }) {
   const highlightTerms = extractHighlightTerms(query);
+  const postingsEntries = steps?.postings_retrieved
+    ? Object.entries(steps.postings_retrieved)
+    : [];
 
   return (
-    <section className="panel results-panel">
-      <div className="panel-header">
-        <h2>Matching Documents</h2>
-        {hasSearched && <span className="count-badge">{results?.length ?? 0} found</span>}
-      </div>
-
-      {!hasSearched ? (
-        <div className="empty-state">
-          Submit a query to view matching documents and highlighted snippets.
+    <div className="bottom-split">
+      <section className="panel">
+        <div className="panel-header-rtl">
+          <span className="status-pill">
+            {hasSearched ? `${results?.length ?? 0} نتائج` : 'لا توجد نتائج بعد'}
+          </span>
+          <h2 className="panel-title-rtl">
+            نتائج البحث {hasSearched ? `(${results?.length ?? 0} نتائج)` : ''}
+          </h2>
         </div>
-      ) : !results || results.length === 0 ? (
-        <div className="empty-state">No documents matched your query.</div>
-      ) : (
-        <ul className="results-list">
-          {results.map((item) => (
-            <li key={item.doc_id} className="result-card">
-              <div className="result-doc-id">{item.doc_id}</div>
-              <p className="result-snippet">
-                <HighlightedSnippet text={item.snippet} terms={highlightTerms} />
-              </p>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
+
+        {!hasSearched ? (
+          <div className="empty-state">
+            أدخل استعلاماً واضغط على «بحث» لعرض المستندات المطابقة مع تظليل الكلمات.
+          </div>
+        ) : !results || results.length === 0 ? (
+          <div className="empty-state">لم يتم العثور على مستندات مطابقة لهذا الاستعلام.</div>
+        ) : (
+          <ul className="results-list">
+            {results.map((item, idx) => (
+              <li key={item.doc_id} className="result-card">
+                <div className="relevance-box">
+                  <div className="relevance-score">#{idx + 1}</div>
+                  <div className="relevance-label">مطابق</div>
+                </div>
+                <div className="result-main">
+                  <div className="result-doc-title">
+                    <span aria-hidden="true">📄</span>
+                    <span>{item.doc_id}</span>
+                  </div>
+                  <p className="result-snippet">
+                    <HighlightedSnippet text={item.snippet} terms={highlightTerms} />
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <aside className="details-dark-panel" aria-label="تفاصيل الاسترجاع">
+        <h3>تفاصيل الاسترجاع</h3>
+
+        {!steps ? (
+          <p className="muted-text" style={{ textAlign: 'right', color: '#94a3b8' }}>
+            ستظهر هنا تفاصيل تحليل الاستعلام، النموذج المستخدم، وقوائم المواقع المسترجعة.
+          </p>
+        ) : (
+          <>
+            <ul className="details-checklist">
+              <li>
+                <span>تم تحليل الاستعلام بنجاح: {steps.raw_query}</span>
+                <span className="check-dot">✔</span>
+              </li>
+              <li>
+                <span>تم البحث باستخدام نموذج: {model}</span>
+                <span className="check-dot">✔</span>
+              </li>
+              <li>
+                <span>تم العثور على {results?.length ?? 0} مستندات مطابقة</span>
+                <span className="check-dot">✔</span>
+              </li>
+              <li>
+                <span>
+                  الكلمات بعد المعالجة:{' '}
+                  {steps.stemmed_terms?.length ? steps.stemmed_terms.join(', ') : '—'}
+                </span>
+                <span className="check-dot">✔</span>
+              </li>
+            </ul>
+
+            <div className="details-subbox">
+              <div className="details-subbox-title">قوائم المواقع (Posting Lists)</div>
+              {postingsEntries.length === 0 ? (
+                <div style={{ fontSize: '0.8rem', color: '#94a3b8', textAlign: 'right' }}>
+                  لا توجد قوائم مسترجعة
+                </div>
+              ) : (
+                <div className="postings-mini-grid">
+                  {postingsEntries.map(([term, postings]) => (
+                    <div key={term} className="posting-mini-card">
+                      <div className="posting-mini-term">{term}</div>
+                      <div className="posting-mini-list">{JSON.stringify(postings)}</div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </>
+        )}
+      </aside>
+    </div>
   );
 }
