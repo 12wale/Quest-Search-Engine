@@ -4,6 +4,16 @@ import SearchBar from './components/SearchBar';
 import StepVisualizer from './components/StepVisualizer';
 import IndexViewer from './components/IndexViewer';
 import ResultsList from './components/ResultsList';
+import {
+  ChartIcon,
+  HelpIcon,
+  InfoIcon,
+  LayersIcon,
+  MoonIcon,
+  SearchIcon,
+  SunIcon,
+  UserIcon,
+} from './components/Icons';
 import { buildIndex, fetchIndexes, executeSearch } from './api/searchApi';
 
 export default function App() {
@@ -124,7 +134,7 @@ export default function App() {
             title={theme === 'light' ? 'تفعيل الوضع المظلم' : 'تفعيل الوضع الفاتح'}
             aria-label="Toggle theme"
           >
-            {theme === 'light' ? '🌙' : '☀️'}
+            {theme === 'light' ? <MoonIcon size={18} /> : <SunIcon size={18} />}
           </button>
         </div>
 
@@ -192,21 +202,24 @@ export default function App() {
               className={`topbar-tab ${activeNav === 'search' ? 'active' : ''}`}
               onClick={() => setActiveNav('search')}
             >
-              🔍 البحث
+              <SearchIcon size={16} />
+              <span>البحث</span>
             </button>
             <button
               type="button"
               className={`topbar-tab ${activeNav === 'about' ? 'active' : ''}`}
               onClick={() => setActiveNav('about')}
             >
-              ⓘ حول Quest
+              <InfoIcon size={16} />
+              <span>حول Quest</span>
             </button>
             <button
               type="button"
               className={`topbar-tab ${activeNav === 'help' ? 'active' : ''}`}
               onClick={() => setActiveNav('help')}
             >
-              ❓ المساعدة
+              <HelpIcon size={16} />
+              <span>المساعدة</span>
             </button>
           </nav>
         </div>
@@ -219,10 +232,10 @@ export default function App() {
             title={theme === 'light' ? 'تفعيل الوضع المظلم' : 'تفعيل الوضع الفاتح'}
             aria-label="Toggle theme"
           >
-            {theme === 'light' ? '🌙' : '☀️'}
+            {theme === 'light' ? <MoonIcon size={18} /> : <SunIcon size={18} />}
           </button>
           <span className="icon-btn" title="مستخدم" aria-hidden="true">
-            👤
+            <UserIcon size={18} />
           </span>
         </div>
       </header>
@@ -236,7 +249,7 @@ export default function App() {
               onClick={() => setActiveNav('search')}
             >
               <span>محرك البحث</span>
-              <span>🔍</span>
+              <SearchIcon size={17} />
             </button>
             <button
               type="button"
@@ -244,7 +257,7 @@ export default function App() {
               onClick={() => setActiveNav('indexes')}
             >
               <span>إحصائيات والفهارس</span>
-              <span>📊</span>
+              <ChartIcon size={17} />
             </button>
             <button
               type="button"
@@ -252,7 +265,7 @@ export default function App() {
               onClick={() => setActiveNav('help')}
             >
               <span>المساعدة</span>
-              <span>⚙️</span>
+              <LayersIcon size={17} />
             </button>
             <button
               type="button"
@@ -260,12 +273,12 @@ export default function App() {
               onClick={() => setActiveNav('about')}
             >
               <span>معلومات</span>
-              <span>ⓘ</span>
+              <InfoIcon size={17} />
             </button>
           </nav>
 
           <div className="sidebar-footer">
-            <img src="/logo.png" alt="" className="sidebar-watermark" aria-hidden="true" />
+            <img src="/logo.png" alt="Quest logo" className="sidebar-watermark" />
             <div className="sidebar-brand-title">Quest</div>
             <div className="sidebar-tagline">بحث أذكى .. معلومات أدق</div>
           </div>

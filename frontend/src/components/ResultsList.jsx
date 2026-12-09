@@ -1,4 +1,5 @@
 import React from 'react';
+import { CheckIcon, DocumentIcon } from './Icons';
 
 const BOOLEAN_OPERATORS = new Set(['AND', 'OR', 'NOT']);
 
@@ -90,7 +91,9 @@ export default function ResultsList({
                 </div>
                 <div className="result-main">
                   <div className="result-doc-title">
-                    <span aria-hidden="true">📄</span>
+                    <span className="doc-icon-box">
+                      <DocumentIcon size={17} />
+                    </span>
                     <span>{item.doc_id}</span>
                   </div>
                   <p className="result-snippet">
@@ -117,22 +120,30 @@ export default function ResultsList({
             <ul className="details-checklist">
               <li>
                 <span>تم تحليل الاستعلام بنجاح: {steps.raw_query}</span>
-                <span className="check-dot">✔</span>
+                <span className="check-dot">
+                  <CheckIcon size={12} />
+                </span>
               </li>
               <li>
                 <span>تم البحث باستخدام نموذج: {model}</span>
-                <span className="check-dot">✔</span>
+                <span className="check-dot">
+                  <CheckIcon size={12} />
+                </span>
               </li>
               <li>
                 <span>تم العثور على {results?.length ?? 0} مستندات مطابقة</span>
-                <span className="check-dot">✔</span>
+                <span className="check-dot">
+                  <CheckIcon size={12} />
+                </span>
               </li>
               <li>
                 <span>
                   الكلمات بعد المعالجة:{' '}
                   {steps.stemmed_terms?.length ? steps.stemmed_terms.join(', ') : '—'}
                 </span>
-                <span className="check-dot">✔</span>
+                <span className="check-dot">
+                  <CheckIcon size={12} />
+                </span>
               </li>
             </ul>
 

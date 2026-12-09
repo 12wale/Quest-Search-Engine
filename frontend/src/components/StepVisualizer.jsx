@@ -1,4 +1,5 @@
 import React from 'react';
+import { CheckIcon } from './Icons';
 
 function getStepStatus(stepNumber, activeStep) {
   if (activeStep > stepNumber) return 'completed';
@@ -7,7 +8,14 @@ function getStepStatus(stepNumber, activeStep) {
 }
 
 function StepStatusLabel({ status }) {
-  if (status === 'completed') return <span className="r-step-state">✔ تم</span>;
+  if (status === 'completed') {
+    return (
+      <span className="r-step-state" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+        <CheckIcon size={12} />
+        <span>تم</span>
+      </span>
+    );
+  }
   if (status === 'active') return <span className="r-step-state">جاري التنفيذ...</span>;
   return <span className="r-step-state" style={{ color: 'var(--text-muted)' }}>في الانتظار</span>;
 }
@@ -58,7 +66,7 @@ export default function StepVisualizer({ steps, results, activeStep = 0 }) {
             ? 'في انتظار الاستعلام'
             : activeStep < 4
             ? `جاري تنفيذ الخطوة ${activeStep} من 4...`
-            : 'اكتمل التنفيذ ✔'}
+            : 'اكتمل التنفيذ'}
         </span>
         <h2 className="panel-title-rtl">تنفيذ عملية الاسترجاع</h2>
       </div>
@@ -78,7 +86,7 @@ export default function StepVisualizer({ steps, results, activeStep = 0 }) {
                 <div className="r-step-head">
                   <div className="r-step-head-left">
                     <span className="r-step-badge">
-                      {status === 'completed' ? '✔' : step.num}
+                      {status === 'completed' ? <CheckIcon size={13} /> : step.num}
                     </span>
                     <span>{step.title}</span>
                   </div>

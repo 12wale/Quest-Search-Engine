@@ -1,4 +1,5 @@
 import React from 'react';
+import { SearchIcon } from './Icons';
 
 const RETRIEVAL_MODELS = [
   {
@@ -23,7 +24,7 @@ const RETRIEVAL_MODELS = [
 
 /**
  * SearchBar
- * Top search bar matching the mockup: query input, model selector dropdown, and primary search button.
+ * Top search bar with query input, model selector dropdown, and quick examples.
  */
 export default function SearchBar({
   query,
@@ -48,8 +49,8 @@ export default function SearchBar({
       <form onSubmit={handleSubmit}>
         <div className="search-controls">
           <div className="search-input-wrap">
-            <span className="search-icon" aria-hidden="true">
-              🔍
+            <span className="search-icon">
+              <SearchIcon size={18} />
             </span>
             <input
               type="text"
@@ -80,7 +81,7 @@ export default function SearchBar({
             disabled={isSearching || !query.trim()}
           >
             <span>{isSearching ? 'جاري البحث...' : 'بحث'}</span>
-            <span aria-hidden="true">🔍</span>
+            <SearchIcon size={17} />
           </button>
         </div>
       </form>
