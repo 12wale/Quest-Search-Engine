@@ -52,14 +52,6 @@ export default function App() {
     }
   };
 
-  const handleUploadFiles = (files) => {
-    setCorpusStats((prev) => ({
-      ...prev,
-      totalDocuments: files.length,
-      status: 'Files Selected (Pending Build)',
-    }));
-  };
-
   const handleSearch = async () => {
     if (!query.trim()) return;
     setError('');
@@ -84,12 +76,13 @@ export default function App() {
             Q
           </div>
           <div>
-            <h1>Quest — Information Retrieval &amp; Search Engine System</h1>
+            <h1>Quest — Information Retrieval &amp; Search Engine</h1>
             <p className="subtitle">
-              Interactive step-by-step preprocessing, indexing, and retrieval visualizer
+              Step-by-step indexing, text preprocessing, and retrieval pipeline visualizer
             </p>
           </div>
         </div>
+        <span className="header-pill">IR Engine Workbench</span>
       </header>
 
       {error && (
@@ -99,31 +92,27 @@ export default function App() {
       )}
 
       <main className="app-grid">
-        <div className="top-row">
-          <CorpusPanel
-            corpusStats={corpusStats}
-            isBuilding={isBuilding}
-            onBuildIndex={handleBuildIndex}
-            onUploadFiles={handleUploadFiles}
-          />
-          <SearchBar
-            query={query}
-            model={model}
-            isSearching={isSearching}
-            onQueryChange={setQuery}
-            onModelChange={setModel}
-            onSubmit={handleSearch}
-          />
-        </div>
+        <SearchBar
+          query={query}
+          model={model}
+          isSearching={isSearching}
+          onQueryChange={setQuery}
+          onModelChange={setModel}
+          onSubmit={handleSearch}
+        />
+
+        <CorpusPanel
+          corpusStats={corpusStats}
+          isBuilding={isBuilding}
+          onBuildIndex={handleBuildIndex}
+        />
 
         <div className="middle-row">
           <StepVisualizer steps={steps} model={model} />
           <ResultsList results={results} hasSearched={hasSearched} query={query} />
         </div>
 
-        <div className="bottom-row">
-          <IndexViewer indexes={indexes} />
-        </div>
+        <IndexViewer indexes={indexes} />
       </main>
     </div>
   );

@@ -23,7 +23,7 @@ const RETRIEVAL_MODELS = [
 
 /**
  * SearchBar
- * Query input field paired with the retrieval model selector and quick-example chips.
+ * Prominent dark-mode search bar with retrieval model selector dropdown and quick-example chips.
  */
 export default function SearchBar({
   query,
@@ -44,13 +44,14 @@ export default function SearchBar({
   };
 
   return (
-    <section className="panel search-panel">
+    <section className="panel hero-search-panel">
       <div className="panel-header">
-        <h2>Search Query</h2>
+        <h2>Query Execution &amp; Retrieval Model</h2>
+        <span className="model-badge">{model}</span>
       </div>
 
       <p className="panel-description">
-        Choose a retrieval model and enter a query to trace preprocessing and index matching.
+        Select a retrieval model from the dropdown and execute a query to inspect the step-by-step trace.
       </p>
 
       <form className="search-form" onSubmit={handleSubmit}>
@@ -82,7 +83,7 @@ export default function SearchBar({
             className="primary-btn"
             disabled={isSearching || !query.trim()}
           >
-            {isSearching ? 'Searching...' : 'Search'}
+            {isSearching ? 'Searching...' : 'Execute Search'}
           </button>
         </div>
       </form>
