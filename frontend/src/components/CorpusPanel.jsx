@@ -1,8 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 /**
  * CorpusPanel
- * Manages corpus loading/uploading and triggers index construction.
+ * Manages corpus loading/uploading (click or drag-and-drop) and triggers index construction.
  */
 export default function CorpusPanel({
   corpusStats,
@@ -10,11 +10,25 @@ export default function CorpusPanel({
   onBuildIndex,
   onUploadFiles,
 }) {
-  const handleFileChange = (event) => {
-    const files = Array.from(event.target.files || []);
-    if (files.length > 0 && onUploadFiles) {
-      onUploadFiles(files);
+  const [isDragging, setIsDragging] = useState(false);
+  const [selectedNames, setSelectedNames] = useState([]);
+
+  const handleFiles = (fileList) => {
+    const files = Array.from(fileList || []).filter((file) =>
+      file.name.toLowerCase().endsWith('.txt')
+    );
+    if (files.length > 0) {
+      setSelectedNames(files.map((f) => f.name));
+      if (onUploadFiles) {
+        onUploadFiles(files);
+      }
     }
+  };
+
+  const handleDrop = (event) => {
+    event.preventDefault();
+    setIsDragging(false);
+    handleFiles(event.dataTransfer.files);
   };
 
   return (
@@ -27,21 +41,40 @@ export default function CorpusPanel({
       </div>
 
       <p className="panel-description">
-        Load text documents into the corpus and build the Inverted, Positional, and Soundex indexes.
+        Load <code>.txt</code> documents into the corpus and build the Inverted, Positional, and Soundex indexes.
       </p>
 
-      <div className="corpus-actions">
-        <label className="file-upload-btn">
-          Upload .txt Files
-          <input
-            type="file"
-            accept=".txt"
-            multiple
-            onChange={handleFileChange}
-            hidden
-          />
-        </label>
+      <label
+        className={`dropzone ${isDragging ? 'dragging' : ''}`}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setIsDragging(true);
+        }}
+        onDragLeave={() => setIsDragging(false)}
+        onDrop={handleDrop}
+      >
+        <span className="dropzone-title">Drop .txt files here or click to browse</span>
+        <span className="dropzone-hint">Supports multiple plain-text corpus documents</span>
+        <input
+          type="file"
+          accept=".txt"
+          multiple
+          onChange={(e) => handleFiles(e.target.files)}
+          hidden
+        />
+      </label>
 
+      {selectedNames.length > 0 && (
+        <div className="selected-files" aria-label="Selected corpus files">
+          {selectedNames.map((name) => (
+            <span key={name} className="file-pill">
+              {name}
+            </span>
+          ))}
+        </div>
+      )}
+
+      <div className="corpus-actions">
         <button
           type="button"
           className="primary-btn"

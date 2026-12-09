@@ -79,11 +79,16 @@ export default function App() {
   return (
     <div className="app-shell">
       <header className="app-header">
-        <div>
-          <h1>Quest — Information Retrieval &amp; Search Engine System</h1>
-          <p className="subtitle">
-            Interactive step-by-step preprocessing, indexing, and retrieval visualizer
-          </p>
+        <div className="header-brand">
+          <div className="brand-mark" aria-hidden="true">
+            Q
+          </div>
+          <div>
+            <h1>Quest — Information Retrieval &amp; Search Engine System</h1>
+            <p className="subtitle">
+              Interactive step-by-step preprocessing, indexing, and retrieval visualizer
+            </p>
+          </div>
         </div>
       </header>
 
@@ -113,7 +118,7 @@ export default function App() {
 
         <div className="middle-row">
           <StepVisualizer steps={steps} model={model} />
-          <ResultsList results={results} hasSearched={hasSearched} />
+          <ResultsList results={results} hasSearched={hasSearched} query={query} />
         </div>
 
         <div className="bottom-row">

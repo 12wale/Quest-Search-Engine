@@ -1,14 +1,29 @@
 import React from 'react';
 
 const RETRIEVAL_MODELS = [
-  { value: 'boolean', label: 'Boolean Retrieval (AND / OR / NOT)' },
-  { value: 'phrase', label: 'Phrase Query ("exact phrase")' },
-  { value: 'soundex', label: 'Phonetic Search (Soundex)' },
+  {
+    value: 'boolean',
+    label: 'Boolean Retrieval (AND / OR / NOT)',
+    placeholder: 'e.g. information AND retrieval',
+    examples: ['information AND retrieval', 'search OR indexing', 'retrieval NOT boolean'],
+  },
+  {
+    value: 'phrase',
+    label: 'Phrase Query ("exact phrase")',
+    placeholder: 'e.g. "information retrieval"',
+    examples: ['"information retrieval"', '"search engine"'],
+  },
+  {
+    value: 'soundex',
+    label: 'Phonetic Search (Soundex)',
+    placeholder: 'e.g. Smyth',
+    examples: ['Smyth', 'Robert', 'Ashcraft'],
+  },
 ];
 
 /**
  * SearchBar
- * Query input field paired with the retrieval model selector dropdown.
+ * Query input field paired with the retrieval model selector and quick-example chips.
  */
 export default function SearchBar({
   query,
@@ -18,6 +33,9 @@ export default function SearchBar({
   onModelChange,
   onSubmit,
 }) {
+  const activeModel =
+    RETRIEVAL_MODELS.find((item) => item.value === model) || RETRIEVAL_MODELS[0];
+
   const handleSubmit = (event) => {
     event.preventDefault();
     if (onSubmit) {
@@ -31,6 +49,10 @@ export default function SearchBar({
         <h2>Search Query</h2>
       </div>
 
+      <p className="panel-description">
+        Choose a retrieval model and enter a query to trace preprocessing and index matching.
+      </p>
+
       <form className="search-form" onSubmit={handleSubmit}>
         <div className="search-controls">
           <input
@@ -38,7 +60,7 @@ export default function SearchBar({
             className="search-input"
             value={query}
             onChange={(e) => onQueryChange(e.target.value)}
-            placeholder='e.g. information AND retrieval, "information retrieval", or Smyth'
+            placeholder={activeModel.placeholder}
             aria-label="Search query"
           />
 
@@ -64,6 +86,20 @@ export default function SearchBar({
           </button>
         </div>
       </form>
+
+      <div className="quick-examples">
+        <span className="quick-label">Try:</span>
+        {activeModel.examples.map((example) => (
+          <button
+            key={example}
+            type="button"
+            className="example-chip"
+            onClick={() => onQueryChange(example)}
+          >
+            {example}
+          </button>
+        ))}
+      </div>
     </section>
   );
 }

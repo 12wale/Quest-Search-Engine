@@ -18,7 +18,7 @@ function TokenList({ items, emptyText = 'None' }) {
 
 /**
  * StepVisualizer
- * Displays the step-by-step execution pipeline from raw query to index matching.
+ * Displays the step-by-step execution pipeline as a vertical numbered timeline.
  */
 export default function StepVisualizer({ steps, model }) {
   return (
@@ -29,51 +29,69 @@ export default function StepVisualizer({ steps, model }) {
       </div>
 
       {!steps ? (
-        <p className="muted-text">
+        <div className="empty-state">
           Run a query to inspect tokenization, stop-word removal, stemming, postings lookup, and retrieval trace.
-        </p>
+        </div>
       ) : (
-        <div className="pipeline-steps">
-          <div className="pipeline-step">
-            <h3>1. Raw Query</h3>
-            <code className="code-block">{steps.raw_query || '—'}</code>
+        <div className="pipeline-timeline">
+          <div className="timeline-item">
+            <div className="timeline-marker">1</div>
+            <div className="timeline-content">
+              <h3>Raw Query</h3>
+              <code className="code-block">{steps.raw_query || '—'}</code>
+            </div>
           </div>
 
-          <div className="pipeline-step">
-            <h3>2. Tokenization</h3>
-            <TokenList items={steps.tokens} />
+          <div className="timeline-item">
+            <div className="timeline-marker">2</div>
+            <div className="timeline-content">
+              <h3>Tokenization</h3>
+              <TokenList items={steps.tokens} />
+            </div>
           </div>
 
-          <div className="pipeline-step">
-            <h3>3. Stop-word Removal</h3>
-            <TokenList items={steps.after_stopwords} />
+          <div className="timeline-item">
+            <div className="timeline-marker">3</div>
+            <div className="timeline-content">
+              <h3>Stop-word Removal</h3>
+              <TokenList items={steps.after_stopwords} />
+            </div>
           </div>
 
-          <div className="pipeline-step">
-            <h3>4. Stemming</h3>
-            <TokenList items={steps.stemmed_terms} />
+          <div className="timeline-item">
+            <div className="timeline-marker">4</div>
+            <div className="timeline-content">
+              <h3>Stemming</h3>
+              <TokenList items={steps.stemmed_terms} />
+            </div>
           </div>
 
-          <div className="pipeline-step">
-            <h3>5. Postings / Index Lookup</h3>
-            {steps.postings_retrieved && Object.keys(steps.postings_retrieved).length > 0 ? (
-              <div className="postings-grid">
-                {Object.entries(steps.postings_retrieved).map(([term, postings]) => (
-                  <div key={term} className="posting-row">
-                    <span className="posting-term">{term}</span>
-                    <span className="posting-arrow">→</span>
-                    <span className="posting-docs">{JSON.stringify(postings)}</span>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <span className="muted-text">No postings retrieved</span>
-            )}
+          <div className="timeline-item">
+            <div className="timeline-marker">5</div>
+            <div className="timeline-content">
+              <h3>Postings / Index Lookup</h3>
+              {steps.postings_retrieved && Object.keys(steps.postings_retrieved).length > 0 ? (
+                <div className="postings-grid">
+                  {Object.entries(steps.postings_retrieved).map(([term, postings]) => (
+                    <div key={term} className="posting-row">
+                      <span className="posting-term">{term}</span>
+                      <span className="posting-arrow">→</span>
+                      <span>{JSON.stringify(postings)}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <span className="muted-text">No postings retrieved</span>
+              )}
+            </div>
           </div>
 
-          <div className="pipeline-step">
-            <h3>6. Operation Trace</h3>
-            <pre className="code-block">{steps.operation_trace || '—'}</pre>
+          <div className="timeline-item">
+            <div className="timeline-marker">6</div>
+            <div className="timeline-content">
+              <h3>Operation Trace</h3>
+              <pre className="code-block">{steps.operation_trace || '—'}</pre>
+            </div>
           </div>
         </div>
       )}
