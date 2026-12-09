@@ -24,7 +24,7 @@ const RETRIEVAL_MODELS = [
 
 /**
  * SearchBar
- * Top search bar with query input, model selector dropdown, and quick examples.
+ * Search input with retrieval model dropdown and quick-try query chips.
  */
 export default function SearchBar({
   query,
@@ -80,14 +80,14 @@ export default function SearchBar({
             className="search-submit-btn"
             disabled={isSearching || !query.trim()}
           >
-            <span>{isSearching ? 'جاري البحث...' : 'بحث'}</span>
             <SearchIcon size={17} />
+            <span>{isSearching ? 'Searching...' : 'Search'}</span>
           </button>
         </div>
       </form>
 
       <div className="quick-examples">
-        <span className="quick-label">أمثلة سريعة:</span>
+        <span className="quick-label">Try:</span>
         {activeModel.examples.map((example) => (
           <button
             key={example}

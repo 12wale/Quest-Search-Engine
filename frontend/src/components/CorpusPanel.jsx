@@ -4,78 +4,85 @@ const BUILD_PIPELINE_STEPS = [
   {
     num: 1,
     title: 'Tokenization',
-    ar: 'تقسيم النص إلى كلمات',
+    sub: 'Split text into tokens',
     sample: '["information", "retrieval", ...]',
   },
   {
     num: 2,
-    title: 'Case Folding & Normalization',
-    ar: 'تحويل للحروف الصغيرة',
+    title: 'Case Folding',
+    sub: 'Normalize to lowercase',
     sample: '["information", "retrieval"]',
   },
   {
     num: 3,
     title: 'Stop-word Removal',
-    ar: 'حذف الكلمات الشائعة',
+    sub: 'Filter common words',
     sample: '["information", "retrieval"]',
   },
   {
     num: 4,
     title: 'Porter Stemming',
-    ar: 'إرجاع الكلمة للجذر',
+    sub: 'Reduce to root stems',
     sample: '["inform", "retriev"]',
   },
   {
     num: 5,
     title: 'Term Dictionary',
-    ar: 'معجم المصطلحات',
+    sub: 'Unique indexed terms',
     sample: 'inform, retriev, ...',
   },
   {
     num: 6,
-    title: 'Posting Lists / Index',
-    ar: 'قوائم المستندات والمواقع',
-    sample: 'inform → [D1, D2, D7]',
+    title: 'Posting Lists',
+    sub: 'Doc IDs & positions',
+    sample: 'inform -> [D1, D2, D7]',
   },
 ];
 
 /**
  * CorpusPanel
- * Displays the 6-step horizontal Index Construction flow and Build Index trigger (no file upload).
+ * Displays the 6-step connected horizontal Index Construction pipeline and Build Index trigger.
  */
 export default function CorpusPanel({ corpusStats, isBuilding, onBuildIndex }) {
   const isReady = corpusStats?.status === 'ready';
 
   return (
     <section className="panel">
-      <div className="panel-header-rtl">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+      <div className="panel-header">
+        <h2 className="panel-title">Index Construction Pipeline</h2>
+        <div className="panel-actions">
+          <span className={`status-pill ${isReady ? 'ready' : ''}`}>
+            {isReady
+              ? `Ready (${corpusStats.totalDocuments} docs | ${corpusStats.uniqueTerms} terms)`
+              : corpusStats?.status || 'Not Built'}
+          </span>
           <button
             type="button"
             className="build-btn"
             onClick={onBuildIndex}
             disabled={isBuilding}
           >
-            {isBuilding ? 'جاري بناء الفهرس...' : 'بناء / تحديث الفهرس'}
+            {isBuilding ? 'Building Index...' : 'Build / Rebuild Index'}
           </button>
-          <span className={`status-pill ${isReady ? 'ready' : ''}`}>
-            {isReady
-              ? `جاهز (${corpusStats.totalDocuments} مستند | ${corpusStats.uniqueTerms} مصطلح)`
-              : corpusStats?.status || 'غير مبني'}
-          </span>
         </div>
-        <h2 className="panel-title-rtl">خطوات بناء الفهرس</h2>
       </div>
 
       <div className="horizontal-steps">
-        {BUILD_PIPELINE_STEPS.map((step) => (
-          <div key={step.num} className="h-step-card">
-            <div className="h-step-num">{step.num}</div>
-            <div>
-              <div className="h-step-title">{step.title}</div>
-              <div className="h-step-ar">{step.ar}</div>
+        {BUILD_PIPELINE_STEPS.map((step, index) => (
+          <div key={step.num} className="h-step-node">
+            <div className="h-step-card">
+              <div className="h-step-num">{step.num}</div>
+              <div>
+                <div className="h-step-title">{step.title}</div>
+                <div className="h-step-sub">{step.sub}</div>
+              </div>
+              <div className="h-step-sample">{step.sample}</div>
             </div>
-            <div className="h-step-sample">{step.sample}</div>
+            {index < BUILD_PIPELINE_STEPS.length - 1 && (
+              <span className="h-step-connector" aria-hidden="true">
+                →
+              </span>
+            )}
           </div>
         ))}
       </div>

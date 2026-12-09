@@ -12,21 +12,23 @@ function StepStatusLabel({ status }) {
     return (
       <span className="r-step-state" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
         <CheckIcon size={12} />
-        <span>تم</span>
+        <span>Done</span>
       </span>
     );
   }
-  if (status === 'active') return <span className="r-step-state">جاري التنفيذ...</span>;
-  return <span className="r-step-state" style={{ color: 'var(--text-muted)' }}>في الانتظار</span>;
+  if (status === 'active') return <span className="r-step-state">Running...</span>;
+  return <span className="r-step-state" style={{ color: 'var(--text-muted)' }}>Pending</span>;
 }
 
 /**
  * StepVisualizer
- * Animated horizontal 4-step retrieval execution pipeline.
+ * Animated horizontal 4-step retrieval execution pipeline with live progress bar.
  */
 export default function StepVisualizer({ steps, results, activeStep = 0 }) {
   const matchedDocs =
-    results && results.length > 0 ? results.map((r) => r.doc_id).join(', ') : '—';
+    results && results.length > 0 ? results.map((r) => r.doc_id).join(', ') : 'None';
+
+  const progressPercent = !steps ? 0 : Math.min(100, Math.max(0, (activeStep / 4) * 100));
 
   const retrievalSteps = [
     {
@@ -52,7 +54,7 @@ export default function StepVisualizer({ steps, results, activeStep = 0 }) {
     },
     {
       num: 4,
-      title: 'Matching Documents',
+      title: 'Matching Docs',
       content: matchedDocs,
       isMatched: true,
     },
@@ -60,52 +62,61 @@ export default function StepVisualizer({ steps, results, activeStep = 0 }) {
 
   return (
     <section className="panel animate-in">
-      <div className="panel-header-rtl">
+      <div className="panel-header">
+        <h2 className="panel-title">Query Retrieval Execution</h2>
         <span className={`status-pill ${activeStep >= 4 ? 'ready' : ''}`}>
           {!steps
-            ? 'في انتظار الاستعلام'
+            ? 'Waiting for Query'
             : activeStep < 4
-            ? `جاري تنفيذ الخطوة ${activeStep} من 4...`
-            : 'اكتمل التنفيذ'}
+            ? `Running Step ${activeStep} of 4...`
+            : 'Execution Complete'}
         </span>
-        <h2 className="panel-title-rtl">تنفيذ عملية الاسترجاع</h2>
       </div>
 
       {!steps ? (
         <div className="empty-state">
-          اختر نموذج البحث واكتب استعلاماً لتظهر هنا مراحل المعالجة والاسترجاع خطوة بخطوة.
+          Select a retrieval model and submit a query to watch the pipeline execute step-by-step.
         </div>
       ) : (
-        <div className="retrieval-flow">
-          {retrievalSteps.map((step) => {
-            const status = getStepStatus(step.num, activeStep);
-            const isVisible = activeStep >= step.num;
+        <>
+          <div className="pipeline-progress-track" aria-hidden="true">
+            <div
+              className="pipeline-progress-fill"
+              style={{ width: `${progressPercent}%` }}
+            />
+          </div>
 
-            return (
-              <div key={step.num} className={`r-step-card ${status}`}>
-                <div className="r-step-head">
-                  <div className="r-step-head-left">
-                    <span className="r-step-badge">
-                      {status === 'completed' ? <CheckIcon size={13} /> : step.num}
-                    </span>
-                    <span>{step.title}</span>
+          <div className="retrieval-flow">
+            {retrievalSteps.map((step) => {
+              const status = getStepStatus(step.num, activeStep);
+              const isVisible = activeStep >= step.num;
+
+              return (
+                <div key={step.num} className={`r-step-card ${status}`}>
+                  <div className="r-step-head">
+                    <div className="r-step-head-left">
+                      <span className="r-step-badge">
+                        {status === 'completed' ? <CheckIcon size={13} /> : step.num}
+                      </span>
+                      <span>{step.title}</span>
+                    </div>
+                    <StepStatusLabel status={status} />
                   </div>
-                  <StepStatusLabel status={status} />
+
+                  {isVisible ? (
+                    <div className={`r-step-body ${step.isMatched ? 'matched' : ''}`}>
+                      {step.content}
+                    </div>
+                  ) : (
+                    <div className="r-step-body" style={{ opacity: 0.45 }}>
+                      ...
+                    </div>
+                  )}
                 </div>
-
-                {isVisible ? (
-                  <div className={`r-step-body ${step.isMatched ? 'matched' : ''}`}>
-                    {step.content}
-                  </div>
-                ) : (
-                  <div className="r-step-body" style={{ opacity: 0.45 }}>
-                    ...
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        </>
       )}
     </section>
   );

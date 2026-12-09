@@ -17,7 +17,7 @@ import {
 import { buildIndex, fetchIndexes, executeSearch } from './api/searchApi';
 
 export default function App() {
-  const [theme, setTheme] = useState('light');
+  const [theme, setTheme] = useState('dark');
   const [hasEnteredWorkbench, setHasEnteredWorkbench] = useState(false);
   const [activeNav, setActiveNav] = useState('search');
 
@@ -58,7 +58,7 @@ export default function App() {
   }, []);
 
   const toggleTheme = () => {
-    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   };
 
   const startStepAnimation = () => {
@@ -95,7 +95,7 @@ export default function App() {
         soundex: indexData.soundex_index || {},
       });
     } catch (err) {
-      setError(err.message || 'تعذر الاتصال بالخادم الخلفي لبناء الفهرس.');
+      setError(err.message || 'Failed to connect to backend server to build indexes.');
     } finally {
       setIsBuilding(false);
     }
@@ -116,7 +116,7 @@ export default function App() {
       setResults(data.results || []);
       startStepAnimation();
     } catch (err) {
-      setError(err.message || 'تعذر تنفيذ البحث. تأكد من تشغيل الخادم الخلفي.');
+      setError(err.message || 'Search failed. Ensure the FastAPI backend server is running.');
       setActiveStep(0);
     } finally {
       setIsSearching(false);
@@ -131,20 +131,23 @@ export default function App() {
             type="button"
             className="icon-btn"
             onClick={toggleTheme}
-            title={theme === 'light' ? 'تفعيل الوضع المظلم' : 'تفعيل الوضع الفاتح'}
+            title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             aria-label="Toggle theme"
           >
-            {theme === 'light' ? <MoonIcon size={18} /> : <SunIcon size={18} />}
+            {theme === 'dark' ? <SunIcon size={18} /> : <MoonIcon size={18} />}
           </button>
         </div>
 
         <div className="landing-card">
+          <div className="landing-badge">Information Retrieval Workbench</div>
+
           <div className="landing-logo-wrap">
             <img src="/logo.png" alt="Quest logo" className="landing-logo" />
             <h1 className="landing-title">Quest</h1>
           </div>
           <p className="landing-subtitle">
-            بحث أذكى .. معلومات أدق — محرك بحث تعليمي لعرض خطوات الفهرسة والاسترجاع
+            Smarter search, deeper insight — visualize text preprocessing, index construction,
+            and step-by-step query retrieval in real time.
           </p>
 
           {error && (
@@ -169,13 +172,43 @@ export default function App() {
               onClick={handleBuildIndex}
               disabled={isBuilding}
             >
-              {isBuilding ? 'جاري بناء الفهرس...' : 'بناء / تحديث الفهرس'}
+              {isBuilding ? 'Building Index...' : 'Build / Rebuild Index'}
             </button>
             <span className={`status-pill ${corpusStats.status === 'ready' ? 'ready' : ''}`}>
               {corpusStats.status === 'ready'
-                ? `الفهرس جاهز (${corpusStats.totalDocuments} مستند | ${corpusStats.uniqueTerms} مصطلح)`
-                : 'الفهرس غير مبني بعد'}
+                ? `Index Ready (${corpusStats.totalDocuments} docs | ${corpusStats.uniqueTerms} terms)`
+                : 'Index Not Built Yet'}
             </span>
+          </div>
+
+          <div className="landing-features">
+            <div className="feature-card">
+              <div className="feature-icon">
+                <LayersIcon size={18} />
+              </div>
+              <div className="feature-title">Text Preprocessing</div>
+              <p className="feature-desc">
+                Tokenization, case folding, stop-word removal, and Porter stemming trace.
+              </p>
+            </div>
+            <div className="feature-card">
+              <div className="feature-icon">
+                <SearchIcon size={18} />
+              </div>
+              <div className="feature-title">Multi-Model Retrieval</div>
+              <p className="feature-desc">
+                Boolean queries, positional phrase matching, and phonetic Soundex search.
+              </p>
+            </div>
+            <div className="feature-card">
+              <div className="feature-icon">
+                <ChartIcon size={18} />
+              </div>
+              <div className="feature-title">Live Index Inspector</div>
+              <p className="feature-desc">
+                Explore Inverted, Positional, and Soundex indexes with instant filtering.
+              </p>
+            </div>
           </div>
         </div>
       </div>
@@ -190,7 +223,7 @@ export default function App() {
             type="button"
             className="brand-link"
             onClick={() => setHasEnteredWorkbench(false)}
-            title="العودة للشاشة الرئيسية"
+            title="Back to home"
           >
             <img src="/logo.png" alt="Quest logo" className="brand-logo" />
             <span className="brand-name">Quest</span>
@@ -203,7 +236,15 @@ export default function App() {
               onClick={() => setActiveNav('search')}
             >
               <SearchIcon size={16} />
-              <span>البحث</span>
+              <span>Search</span>
+            </button>
+            <button
+              type="button"
+              className={`topbar-tab ${activeNav === 'indexes' ? 'active' : ''}`}
+              onClick={() => setActiveNav('indexes')}
+            >
+              <ChartIcon size={16} />
+              <span>Indexes</span>
             </button>
             <button
               type="button"
@@ -211,7 +252,7 @@ export default function App() {
               onClick={() => setActiveNav('about')}
             >
               <InfoIcon size={16} />
-              <span>حول Quest</span>
+              <span>About</span>
             </button>
             <button
               type="button"
@@ -219,7 +260,7 @@ export default function App() {
               onClick={() => setActiveNav('help')}
             >
               <HelpIcon size={16} />
-              <span>المساعدة</span>
+              <span>Help</span>
             </button>
           </nav>
         </div>
@@ -229,12 +270,12 @@ export default function App() {
             type="button"
             className="icon-btn"
             onClick={toggleTheme}
-            title={theme === 'light' ? 'تفعيل الوضع المظلم' : 'تفعيل الوضع الفاتح'}
+            title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             aria-label="Toggle theme"
           >
-            {theme === 'light' ? <MoonIcon size={18} /> : <SunIcon size={18} />}
+            {theme === 'dark' ? <SunIcon size={18} /> : <MoonIcon size={18} />}
           </button>
-          <span className="icon-btn" title="مستخدم" aria-hidden="true">
+          <span className="icon-btn" title="Profile" aria-hidden="true">
             <UserIcon size={18} />
           </span>
         </div>
@@ -248,39 +289,39 @@ export default function App() {
               className={`sidebar-btn ${activeNav === 'search' ? 'active' : ''}`}
               onClick={() => setActiveNav('search')}
             >
-              <span>محرك البحث</span>
               <SearchIcon size={17} />
+              <span>Search Engine</span>
             </button>
             <button
               type="button"
               className={`sidebar-btn ${activeNav === 'indexes' ? 'active' : ''}`}
               onClick={() => setActiveNav('indexes')}
             >
-              <span>إحصائيات والفهارس</span>
               <ChartIcon size={17} />
+              <span>Index Inspector</span>
             </button>
             <button
               type="button"
               className={`sidebar-btn ${activeNav === 'help' ? 'active' : ''}`}
               onClick={() => setActiveNav('help')}
             >
-              <span>المساعدة</span>
               <LayersIcon size={17} />
+              <span>Guide</span>
             </button>
             <button
               type="button"
               className={`sidebar-btn ${activeNav === 'about' ? 'active' : ''}`}
               onClick={() => setActiveNav('about')}
             >
-              <span>معلومات</span>
               <InfoIcon size={17} />
+              <span>About Quest</span>
             </button>
           </nav>
 
           <div className="sidebar-footer">
             <img src="/logo.png" alt="Quest logo" className="sidebar-watermark" />
             <div className="sidebar-brand-title">Quest</div>
-            <div className="sidebar-tagline">بحث أذكى .. معلومات أدق</div>
+            <div className="sidebar-tagline">Smarter Search. Deeper Insight.</div>
           </div>
         </aside>
 
@@ -334,27 +375,28 @@ export default function App() {
 
           {activeNav === 'about' && (
             <section className="panel">
-              <div className="panel-header-rtl">
-                <h2 className="panel-title-rtl">حول نظام Quest</h2>
+              <div className="panel-header">
+                <h2 className="panel-title">About Quest</h2>
               </div>
-              <p style={{ textAlign: 'right', color: 'var(--text-secondary)', margin: 0 }}>
-                نظام تعليمي لاسترجاع المعلومات (Information Retrieval) يعرض خطوات معالجة النصوص
-                (Tokenization, Stop-word Removal, Porter Stemming) وبناء الفهارس (Inverted, Positional, Soundex)
-                وتنفيذ البحث خطوة بخطوة.
+              <p style={{ color: 'var(--text-secondary)', margin: 0 }}>
+                Quest is an educational Information Retrieval (IR) &amp; Search Engine workbench
+                that exposes every step of text preprocessing (Tokenization, Stop-word Removal,
+                Porter Stemming), index construction (Inverted, Positional, Soundex), and
+                real-time query execution.
               </p>
             </section>
           )}
 
           {activeNav === 'help' && (
             <section className="panel">
-              <div className="panel-header-rtl">
-                <h2 className="panel-title-rtl">دليل الاستخدام السريع</h2>
+              <div className="panel-header">
+                <h2 className="panel-title">Quick Start Guide</h2>
               </div>
-              <ul style={{ textAlign: 'right', color: 'var(--text-secondary)', margin: 0, paddingRight: '20px' }}>
-                <li>اضغط على «بناء / تحديث الفهرس» لمعالجة مستندات الخادم وبناء الفهارس.</li>
-                <li>اختر نموذج البحث من القائمة المنسدلة (Boolean / Phrase / Soundex).</li>
-                <li>أدخل الاستعلام واضغط «بحث» لمشاهدة خطوات المعالجة والنتائج وقوائم المواقع.</li>
-                <li>استخدم تبويب «إحصائيات والفهارس» لاستعراض الجداول الكاملة للفهارس.</li>
+              <ul style={{ color: 'var(--text-secondary)', margin: 0, paddingLeft: '20px' }}>
+                <li>Click <strong>Build / Rebuild Index</strong> to process corpus documents on the server.</li>
+                <li>Choose a retrieval model from the dropdown (Boolean, Phrase, or Soundex).</li>
+                <li>Enter a query and click <strong>Search</strong> to watch the animated pipeline trace.</li>
+                <li>Open <strong>Index Inspector</strong> to browse and filter the constructed indexes.</li>
               </ul>
             </section>
           )}

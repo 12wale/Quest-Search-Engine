@@ -54,10 +54,10 @@ export default function IndexViewer({ indexes }) {
     : allEntries;
 
   return (
-    <section className="panel index-viewer-panel">
+    <section className="panel">
       <div className="panel-header">
-        <h2>Index Inspector</h2>
-        <div className="index-toolbar">
+        <h2 className="panel-title">Index Inspector</h2>
+        <div className="panel-actions">
           <input
             type="search"
             className="filter-input"

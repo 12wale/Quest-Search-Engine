@@ -38,7 +38,7 @@ function HighlightedSnippet({ text, terms }) {
 
 /**
  * ResultsList
- * Renders the bottom 2-column layout: matching document cards + dark Retrieval Details panel.
+ * Renders matching document cards alongside the dark Retrieval Details panel.
  */
 export default function ResultsList({
   results,
@@ -56,27 +56,27 @@ export default function ResultsList({
   return (
     <div className="bottom-split animate-in">
       <section className="panel">
-        <div className="panel-header-rtl">
+        <div className="panel-header">
+          <h2 className="panel-title">
+            Search Results {hasSearched && isRevealed ? `(${results?.length ?? 0})` : ''}
+          </h2>
           <span className={`status-pill ${isRevealed && results?.length ? 'ready' : ''}`}>
             {!hasSearched
-              ? 'لا توجد نتائج بعد'
+              ? 'No Results Yet'
               : !isRevealed
-              ? 'جاري تجهيز النتائج...'
-              : `${results?.length ?? 0} نتائج`}
+              ? 'Processing...'
+              : `${results?.length ?? 0} Found`}
           </span>
-          <h2 className="panel-title-rtl">
-            نتائج البحث {hasSearched && isRevealed ? `(${results?.length ?? 0} نتائج)` : ''}
-          </h2>
         </div>
 
         {!hasSearched ? (
           <div className="empty-state">
-            أدخل استعلاماً واضغط على «بحث» لعرض المستندات المطابقة مع تظليل الكلمات.
+            Enter a query and click Search to view matching documents with highlighted terms.
           </div>
         ) : !isRevealed ? (
-          <div className="empty-state">جاري إتمام خطوات الاسترجاع...</div>
+          <div className="empty-state">Completing retrieval pipeline steps...</div>
         ) : !results || results.length === 0 ? (
-          <div className="empty-state">لم يتم العثور على مستندات مطابقة لهذا الاستعلام.</div>
+          <div className="empty-state">No documents matched your query.</div>
         ) : (
           <ul className="results-list">
             {results.map((item, idx) => (
@@ -85,10 +85,6 @@ export default function ResultsList({
                 className="result-card"
                 style={{ animationDelay: `${idx * 80}ms` }}
               >
-                <div className="relevance-box">
-                  <div className="relevance-score">#{idx + 1}</div>
-                  <div className="relevance-label">مطابق</div>
-                </div>
                 <div className="result-main">
                   <div className="result-doc-title">
                     <span className="doc-icon-box">
@@ -100,58 +96,62 @@ export default function ResultsList({
                     <HighlightedSnippet text={item.snippet} terms={highlightTerms} />
                   </p>
                 </div>
+                <div className="relevance-box">
+                  <div className="relevance-score">#{idx + 1}</div>
+                  <div className="relevance-label">Match</div>
+                </div>
               </li>
             ))}
           </ul>
         )}
       </section>
 
-      <aside className="details-dark-panel" aria-label="تفاصيل الاسترجاع">
-        <h3>تفاصيل الاسترجاع</h3>
+      <aside className="details-dark-panel" aria-label="Retrieval Details">
+        <h3>Retrieval Details</h3>
 
         {!steps || !isRevealed ? (
-          <p className="muted-text" style={{ textAlign: 'right', color: '#94a3b8' }}>
+          <p className="muted-text" style={{ color: '#94a3b8', margin: 0 }}>
             {steps
-              ? 'جاري تتبع مراحل الاسترجاع...'
-              : 'ستظهر هنا تفاصيل تحليل الاستعلام، النموذج المستخدم، وقوائم المواقع المسترجعة.'}
+              ? 'Tracing retrieval execution steps...'
+              : 'Query parsing summary, selected model, and retrieved posting lists will appear here.'}
           </p>
         ) : (
           <div className="animate-in">
             <ul className="details-checklist">
               <li>
-                <span>تم تحليل الاستعلام بنجاح: {steps.raw_query}</span>
                 <span className="check-dot">
                   <CheckIcon size={12} />
                 </span>
+                <span>Query parsed: {steps.raw_query}</span>
               </li>
               <li>
-                <span>تم البحث باستخدام نموذج: {model}</span>
                 <span className="check-dot">
                   <CheckIcon size={12} />
                 </span>
+                <span>Retrieval model: {model}</span>
               </li>
               <li>
-                <span>تم العثور على {results?.length ?? 0} مستندات مطابقة</span>
                 <span className="check-dot">
                   <CheckIcon size={12} />
                 </span>
+                <span>Documents matched: {results?.length ?? 0}</span>
               </li>
               <li>
+                <span className="check-dot">
+                  <CheckIcon size={12} />
+                </span>
                 <span>
-                  الكلمات بعد المعالجة:{' '}
+                  Stemmed terms:{' '}
                   {steps.stemmed_terms?.length ? steps.stemmed_terms.join(', ') : '—'}
-                </span>
-                <span className="check-dot">
-                  <CheckIcon size={12} />
                 </span>
               </li>
             </ul>
 
             <div className="details-subbox">
-              <div className="details-subbox-title">قوائم المواقع (Posting Lists)</div>
+              <div className="details-subbox-title">Posting Lists Retrieved</div>
               {postingsEntries.length === 0 ? (
-                <div style={{ fontSize: '0.8rem', color: '#94a3b8', textAlign: 'right' }}>
-                  لا توجد قوائم مسترجعة
+                <div style={{ fontSize: '0.8rem', color: '#94a3b8' }}>
+                  No posting lists retrieved
                 </div>
               ) : (
                 <div className="postings-mini-grid">
