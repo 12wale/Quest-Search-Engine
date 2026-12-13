@@ -1,0 +1,42 @@
+Web crawlers are automated software agents that systematically browse the World Wide Web to discover, download, and refresh pages for search engine indexing. Starting from a curated set of seed URLs, a crawler fetches each page, extracts outbound hyperlinks, respects robots exclusion directives, and schedules newly discovered URLs in a prioritized frontier queue.
+
+Designing a polite and scalable web crawler involves balancing throughput against server etiquette. Crawlers must enforce per-host rate limits so they do not overwhelm small websites, while deduplicating URLs and near-duplicate content using hashing and shingling techniques to avoid wasting bandwidth and storage.
+
+Once an HTML page is downloaded, a parser strips away navigation menus, advertisements, JavaScript code, and markup tags to isolate the clean main body text. That extracted prose then enters the indexing pipeline: tokenization, case folding, stop-word removal, and stemming.
+
+Because the web changes constantly—news articles break every minute, documentation is updated, and pages move or disappear—crawlers must revisit pages on adaptive schedules. High-churn news sites are re-crawled frequently, whereas static archival documents are checked less often.
+
+After updated documents are processed, the search engine rebuilds or merges incremental index segments so that newly crawled inverted indexes, positional indexes, and phonetic dictionaries become searchable without taking the live query service offline.
+
+Without continuous crawling and disciplined text preprocessing, even the most sophisticated retrieval algorithm would quickly grow stale and fail to reflect the current state of published knowledge.
+
+A web crawler—also known as a spider or bot—serves as the data-acquisition engine for large-scale search systems. While small enterprise search engines read documents directly from a local corpus directory or database, web search engines must continuously traverse billions of interconnected HTML pages scattered across millions of independent web servers worldwide.
+
+The crawling lifecycle begins with a seed list of high-authority URLs placed in a priority queue called the URL frontier. Worker threads dequeue URLs, resolve domain names via asynchronous DNS caches, open HTTP connections, and download the raw HTML response. Before requesting any path on a host, a well-behaved crawler fetches the site's `robots.txt` file and obeys `Disallow` directives and `Crawl-delay` hints to respect site owners' preferences.
+
+Scalability and politeness are managed together inside the URL frontier using two separate queue layers: front queues that prioritize URLs by estimated importance or update frequency, and back queues—one per host—that enforce strict politeness delays between consecutive requests to the same server. This architecture guarantees that even thousands of concurrent crawler threads never accidentally launch a denial-of-service flood against a single website.
+
+Once HTML content arrives, an extraction pipeline strips away `<script>`, `<style>`, navigation bars, cookie banners, and boilerplate footers so only meaningful prose enters the text preprocessing pipeline. Near-duplicate detection algorithms such as SimHash or MinHash compare document fingerprints against previously crawled pages, discarding mirror sites and syndicated copies before they waste space in the inverted index and positional index.
+
+Finally, freshly extracted text is tokenized, case-folded, stripped of stop words, and stemmed into compact index segments. By scheduling frequent re-crawls for fast-changing news portals and infrequent checks for static archives, web crawlers keep the search engine's inverted, positional, and Soundex indexes synchronized with an ever-changing web.
+
+Beyond initial page discovery, modern web crawlers must handle dynamic JavaScript-rendered applications, canonical link tags, and structured metadata such as sitemaps and OpenGraph headers. Many contemporary websites deliver a minimal HTML shell and populate article text asynchronously in the browser. Advanced crawlers either use headless browser rendering pools selectively for JavaScript-heavy domains or prioritize structured XML sitemaps to discover deep URLs efficiently without wasting crawl budget on infinite calendar or faceted-filter loops.
+
+Avoiding crawler traps is another essential engineering discipline. Poorly configured web servers can generate millions of distinct URLs pointing to identical or empty pages through session IDs, sort parameters, or calendar widgets. Crawlers detect these traps by limiting URL depth, normalizing query parameters, and tracking content fingerprints across each host.
+
+Once clean prose is extracted and stored, the downstream indexing pipeline—tokenization, case folding, stop-word removal, stemming, and construction of inverted, positional, and Soundex indexes—turns raw crawled web pages into a structured, fast-queryable knowledge base ready to serve user queries.
+
+In addition, modern search platforms often complement broad web crawlers with targeted API ingestion connectors for internal wikis, issue trackers, and code repositories. Regardless of whether text arrives from an HTTP crawler or a webhook event, passing every document through the exact same preprocessing and indexing pipeline guarantees uniform search quality across all content sources.
+
+Mastering web crawling alongside inverted indexing, positional matching, and phonetic search gives engineers an end-to-end view of how information moves from raw pages on the internet to instant answers in a search bar.
+
+Equally important in web crawling architectures is observability and crawl-budget accounting. Search engineers track HTTP status code distributions, average fetch latency per domain, duplicate-content ratios, and parse error rates to spot broken templates or misbehaving servers early. When a major documentation site restructures its URLs, adaptive crawlers detect redirect chains and update index entries promptly so users are never routed to stale or broken links.
+
+Together, polite crawling, clean HTML text extraction, symmetric preprocessing, and incremental index rebuilding ensure that search engines mirror the living web accurately and reliably.
+
+In short, web crawlers act as the tireless scouts of the search ecosystem, transforming a chaotic, decentralized web of HTML pages into clean, deduplicated text ready for tokenization, stemming, and multi-model indexing. Without disciplined crawling, politeness scheduling, and incremental index refreshes, even the finest retrieval algorithms would operate on outdated information.
+
+From seed URL selection and politeness scheduling to HTML boilerplate removal, duplicate detection, and incremental index refreshes, web crawlers supply the clean, up-to-date text streams that keep inverted, positional, and phonetic search engines accurate in a constantly changing digital world.
+ By continuously discovering fresh content, respecting host politeness, and feeding clean text into symmetric indexing pipelines, modern web crawlers keep large-scale search engines accurate, responsive, and comprehensive across billions of dynamic online resources every day.
+ Reliable web crawling therefore underpins every downstream indexing and retrieval stage in modern search engines.
+ Clean crawling powers accurate search.
