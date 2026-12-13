@@ -41,9 +41,9 @@ const BUILD_PIPELINE_STEPS = [
 
 /**
  * CorpusPanel
- * Displays the 6-step connected horizontal Index Construction pipeline and Build Index trigger.
+ * Displays the 6-step connected horizontal Index Construction pipeline and index status.
  */
-export default function CorpusPanel({ corpusStats, isBuilding, onBuildIndex }) {
+export default function CorpusPanel({ corpusStats }) {
   const isReady = corpusStats?.status === 'ready';
 
   return (
@@ -54,16 +54,8 @@ export default function CorpusPanel({ corpusStats, isBuilding, onBuildIndex }) {
           <span className={`status-pill ${isReady ? 'ready' : ''}`}>
             {isReady
               ? `Ready (${corpusStats.totalDocuments} docs | ${corpusStats.uniqueTerms} terms)`
-              : corpusStats?.status || 'Not Built'}
+              : corpusStats?.status || 'Loading...'}
           </span>
-          <button
-            type="button"
-            className="build-btn"
-            onClick={onBuildIndex}
-            disabled={isBuilding}
-          >
-            {isBuilding ? 'Building Index...' : 'Build / Rebuild Index'}
-          </button>
         </div>
       </div>
 

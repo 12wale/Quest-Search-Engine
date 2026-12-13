@@ -24,7 +24,7 @@ export default function App() {
   const [corpusStats, setCorpusStats] = useState({
     totalDocuments: 0,
     uniqueTerms: 0,
-    status: 'Not Built',
+    status: 'Loading...',
   });
   const [indexes, setIndexes] = useState({
     inverted: {},
@@ -39,7 +39,6 @@ export default function App() {
   const [hasSearched, setHasSearched] = useState(false);
   const [activeStep, setActiveStep] = useState(0);
 
-  const [isBuilding, setIsBuilding] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
   const [error, setError] = useState('');
 
@@ -50,7 +49,32 @@ export default function App() {
   }, [theme]);
 
   useEffect(() => {
+    let cancelled = false;
+    async function initIndexes() {
+      try {
+        const buildResponse = await buildIndex();
+        const indexData = await fetchIndexes();
+        if (cancelled) return;
+
+        setCorpusStats({
+          totalDocuments: buildResponse.total_documents ?? 0,
+          uniqueTerms: buildResponse.unique_terms ?? 0,
+          status: buildResponse.status || 'ready',
+        });
+        setIndexes({
+          inverted: indexData.inverted_index || {},
+          positional: indexData.positional_index || {},
+          soundex: indexData.soundex_index || {},
+        });
+      } catch {
+        if (!cancelled) {
+          setCorpusStats((prev) => ({ ...prev, status: 'Backend Offline' }));
+        }
+      }
+    }
+    initIndexes();
     return () => {
+      cancelled = true;
       if (animationTimerRef.current) {
         clearInterval(animationTimerRef.current);
       }
@@ -75,30 +99,6 @@ export default function App() {
         animationTimerRef.current = null;
       }
     }, 450);
-  };
-
-  const handleBuildIndex = async () => {
-    setError('');
-    setIsBuilding(true);
-    try {
-      const buildResponse = await buildIndex();
-      setCorpusStats({
-        totalDocuments: buildResponse.total_documents ?? 0,
-        uniqueTerms: buildResponse.unique_terms ?? 0,
-        status: buildResponse.status || 'ready',
-      });
-
-      const indexData = await fetchIndexes();
-      setIndexes({
-        inverted: indexData.inverted_index || {},
-        positional: indexData.positional_index || {},
-        soundex: indexData.soundex_index || {},
-      });
-    } catch (err) {
-      setError(err.message || 'Failed to connect to backend server to build indexes.');
-    } finally {
-      setIsBuilding(false);
-    }
   };
 
   const handleSearch = async () => {
@@ -166,18 +166,10 @@ export default function App() {
           />
 
           <div className="landing-footer-bar">
-            <button
-              type="button"
-              className="build-btn"
-              onClick={handleBuildIndex}
-              disabled={isBuilding}
-            >
-              {isBuilding ? 'Building Index...' : 'Build / Rebuild Index'}
-            </button>
             <span className={`status-pill ${corpusStats.status === 'ready' ? 'ready' : ''}`}>
               {corpusStats.status === 'ready'
                 ? `Index Ready (${corpusStats.totalDocuments} docs | ${corpusStats.uniqueTerms} terms)`
-                : 'Index Not Built Yet'}
+                : corpusStats.status}
             </span>
           </div>
 
@@ -343,11 +335,7 @@ export default function App() {
                 onSubmit={handleSearch}
               />
 
-              <CorpusPanel
-                corpusStats={corpusStats}
-                isBuilding={isBuilding}
-                onBuildIndex={handleBuildIndex}
-              />
+              <CorpusPanel corpusStats={corpusStats} />
 
               <StepVisualizer steps={steps} results={results} activeStep={activeStep} />
 
@@ -364,11 +352,7 @@ export default function App() {
 
           {activeNav === 'indexes' && (
             <>
-              <CorpusPanel
-                corpusStats={corpusStats}
-                isBuilding={isBuilding}
-                onBuildIndex={handleBuildIndex}
-              />
+              <CorpusPanel corpusStats={corpusStats} />
               <IndexViewer indexes={indexes} />
             </>
           )}
@@ -393,7 +377,6 @@ export default function App() {
                 <h2 className="panel-title">Quick Start Guide</h2>
               </div>
               <ul style={{ color: 'var(--text-secondary)', margin: 0, paddingLeft: '20px' }}>
-                <li>Click <strong>Build / Rebuild Index</strong> to process corpus documents on the server.</li>
                 <li>Choose a retrieval model from the dropdown (Boolean, Phrase, or Soundex).</li>
                 <li>Enter a query and click <strong>Search</strong> to watch the animated pipeline trace.</li>
                 <li>Open <strong>Index Inspector</strong> to browse and filter the constructed indexes.</li>
