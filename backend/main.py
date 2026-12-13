@@ -116,7 +116,7 @@ class QuestSearchEngine:
 
     def search_boolean(self, query: str) -> Dict[str, Any]:
         all_docs = set(self.documents.keys())
-        tokens = re.findall(r"\b(?:AND|OR|NOT)\b|[a-zA-Z0-9]+", query)
+        tokens = re.findall(r"[a-zA-Z0-9]+", query)
         stemmed_terms: List[str] = []
         postings_retrieved: Dict[str, List[str]] = {}
         trace_parts: List[str] = []
@@ -239,6 +239,7 @@ class QuestSearchEngine:
                 stemmed = stemmer.stem(word)
                 matched_docs_set.update(self.inverted_index.get(stemmed, []))
 
+        matched_terms = list(dict.fromkeys(matched_terms))
         matched_docs = sorted(list(matched_docs_set))
         trace = f"Soundex codes {codes} -> matched terms {matched_terms} => {matched_docs}"
 

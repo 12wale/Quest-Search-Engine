@@ -10,6 +10,6 @@
     "dev:frontend": "npm --workspace=frontend run dev",
     "build:frontend": "npm --workspace=frontend run build",
     "preview:frontend": "npm --workspace=frontend run preview",
-    "dev:backend": "cd backend && uvicorn main:app --reload --port 8000"
+    "dev:backend": "cd backend && venv\\Scripts\\python.exe -m uvicorn main:app --reload --host 127.0.0.1 --port 8000"
   }
 }
